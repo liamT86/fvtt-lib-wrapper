@@ -138,8 +138,8 @@ test('Library: Special', function (t) {
 	// Call wrapper twice
 	game.add_module('module1');
 	libWrapper.register('module1', 'A.prototype.x', function(wrapped, ...args) {
-		t.equal(wrapped.apply(this, ...args), 1, 'Wrapped that calls twice #1');
-		t.equal(wrapped.apply(this, ...args), 1, 'Wrapped that calls twice #2');
+		t.equal(wrapped.apply(this, ...args), 1, 'Wrapper that calls twice #1');
+		t.equal(wrapped.apply(this, ...args), 1, 'Wrapper that calls twice #2');
 		return 10000;
 	}, 'WRAPPER');
 	t.equal(a.x(), 10000, 'Wrapped #1');
@@ -164,14 +164,14 @@ test('Library: Special', function (t) {
 	}, 'WRAPPER');
 	t.equal(a.x(), 30000, 'Wrapped #2');
 
-	// Call asynchronously
+	// Call from outside wrapper
 	let stored_wrapped = undefined;
 	libWrapper.register('module1', 'A.prototype.x', function(wrapped, ...args) {
 		stored_wrapped = wrapped;
 		return 40000;
 	});
 	t.equal(a.x(), 40000, 'Wrapped #3');
-	t.equal(stored_wrapped.apply(a), 1, 'Call asynchronously');
+	t.throws(() => { stored_wrapped.apply(a) }, libWrapper.InvalidWrapperChainError, 'Call from outside wrapper');
 
 	// Done
 	t.end();
